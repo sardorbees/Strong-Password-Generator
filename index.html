@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Генератор надёжных паролей</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            /* предотвращает случайное выделение текста при кликах */
+        }
+
+        body {
+            background: linear-gradient(145deg, #1e2b3c 0%, #0f1a24 100%);
+            font-family: 'Segoe UI', Roboto, 'Fira Code', monospace, system-ui;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* главная карточка */
+        .card {
+            max-width: 580px;
+            width: 100%;
+            background: rgba(22, 34, 48, 0.85);
+            backdrop-filter: blur(2px);
+            border-radius: 48px;
+            padding: 28px 24px 36px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+            transition: all 0.2s ease;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            margin: 0 0 8px 0;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #e0f2fe, #b9e6f0);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .sub {
+            color: #9bb7d0;
+            font-size: 0.85rem;
+            border-left: 3px solid #2f9b6b;
+            padding-left: 12px;
+            margin-bottom: 28px;
+            font-weight: 400;
+        }
+
+        /* поле с паролем */
+        .password-area {
+            background: #0e1a23;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 6px 6px 24px;
+            margin-bottom: 28px;
+            border: 1px solid #2e4a62;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3), 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s;
+        }
+
+        .password-area:focus-within {
+            border-color: #3ad98b;
+            box-shadow: 0 0 0 2px rgba(58, 217, 139, 0.3);
+        }
+
+        #password {
+            flex: 1;
+            background: transparent;
+            border: none;
+            font-size: 1.4rem;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-weight: 500;
+            color: #eef4ff;
+            letter-spacing: 1px;
+            padding: 14px 0;
+            outline: none;
+        }
+
+        .copy-btn {
+            background: #2c4b67;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 48px;
+            height: 48px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            color: #c7e2f2;
+            font-weight: bold;
+        }
+
+        .copy-btn:hover {
+            background: #3d6e8f;
+            transform: scale(0.96);
+            color: white;
+        }
+
+        /* слайдер и настройки */
+        .option-group {
+            background: #07121c80;
+            border-radius: 32px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+        }
+
+        .length-control {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .length-control label {
+            font-weight: 600;
+            color: #c0def5;
+        }
+
+        #lengthValue {
+            background: #00000066;
+            padding: 4px 12px;
+            border-radius: 60px;
+            font-family: monospace;
+            font-weight: bold;
+            color: #9effcf;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+            -webkit-appearance: none;
+            background: #2c4a62;
+            height: 5px;
+            border-radius: 10px;
+        }
+
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #3ad98b;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 6px #9effcf;
+            border: none;
+        }
+
+        /* чекбоксы */
+        .checks {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin: 18px 0 12px;
+        }
+
+        .checks label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            color: #cee4ff;
+            font-weight: 500;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2f9b6b;
+            cursor: pointer;
+        }
+
+        /* кнопка генерации */
+        .generate-btn {
+            background: linear-gradient(95deg, #1e7b50, #2aa56e);
+            width: 100%;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 14px 0;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 16px;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .generate-btn:hover {
+            background: linear-gradient(95deg, #269e66, #33c587);
+            transform: scale(0.98);
+            box-shadow: 0 2px 5px black;
+        }
+
+        .strength {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.85rem;
+            background: #0d1a24;
+            padding: 8px;
+            border-radius: 60px;
+            color: #bdd4e9;
+        }
+
+        .strength span {
+            font-weight: bold;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 24px;
+            color: #5b7f9a;
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 20px 18px;
+            }
+
+            #password {
+                font-size: 1rem;
+            }
+
+            .copy-btn {
+                width: 42px;
+                height: 42px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h1>🔐 Генератор паролей</h1>
+        <div class="sub">Создавай уникальные и стойкие комбинации</div>
+
+        <div class="password-area">
+            <input type="text" id="password" readonly placeholder="Нажмите «Сгенерировать»">
+            <button class="copy-btn" id="copyBtn" title="Копировать">📋</button>
+        </div>
+
+        <div class="option-group">
+            <div class="length-control">
+                <label>🔢 Длина пароля:</label>
+                <span id="lengthValue">12</span>
+            </div>
+            <input type="range" id="lengthSlider" min="4" max="32" value="12" step="1">
+
+            <div class="checks">
+                <label><input type="checkbox" id="uppercase" checked> A-Z (заглавные)</label>
+                <label><input type="checkbox" id="lowercase" checked> a-z (строчные)</label>
+                <label><input type="checkbox" id="numbers" checked> 0-9 (цифры)</label>
+                <label><input type="checkbox" id="symbols"> !@#$%^&* (символы)</label>
+            </div>
+
+            <button class="generate-btn" id="generateBtn">⚡ Сгенерировать пароль</button>
+        </div>
+
+        <div class="strength" id="strengthMeter">
+            💪 Надёжность: <span id="strengthText">—</span>
+        </div>
+        <footer>
+            ✅ Без интернета | пароль не сохраняется | копируй одним кликом
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            // DOM элементы
+            const passwordInput = document.getElementById('password');
+            const lengthSlider = document.getElementById('lengthSlider');
+            const lengthValue = document.getElementById('lengthValue');
+            const uppercaseChk = document.getElementById('uppercase');
+            const lowercaseChk = document.getElementById('lowercase');
+            const numbersChk = document.getElementById('numbers');
+            const symbolsChk = document.getElementById('symbols');
+            const generateBtn = document.getElementById('generateBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const strengthSpan = document.getElementById('strengthText');
+
+            // Наборы символов
+            const UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ';      // исключили легко путаемые I и O
+            const LOWER = 'abcdefghijkmnopqrstuvwxyz';      // исключили l (маленькая L) для читаемости
+            const NUMBERS = '23456789';                     // без 0 и 1 (путаются с O/I)
+            const SYMBOLS = '!@#$%^&*()_+-=[]{}<>?';
+
+            // обновление цифры рядом со слайдером
+            function updateLengthLabel() {
+                lengthValue.textContent = lengthSlider.value;
+            }
+
+            // функция для получения случайного целого в диапазоне [min,max]
+            function getRandomInt(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            }
+
+            // сбор доступного пула символов
+            function getCharacterPool() {
+                let pool = '';
+                if (uppercaseChk.checked) pool += UPPER;
+                if (lowercaseChk.checked) pool += LOWER;
+                if (numbersChk.checked) pool += NUMBERS;
+                if (symbolsChk.checked) pool += SYMBOLS;
+                return pool;
+            }
+
+            // проверяем, что пароль содержит хотя бы один символ из каждого активного набора
+            function validateCoverage(password, checks) {
+                if (!checks.uppercase && !checks.lowercase && !checks.numbers && !checks.symbols) return true; // если ничего не выбрано – но мы предупредим отдельно
+
+                let hasUpper = !checks.uppercase || /[A-Z]/.test(password);
+                let hasLower = !checks.lowercase || /[a-z]/.test(password);
+                let hasNumber = !checks.numbers || /[0-9]/.test(password);
+                let hasSymbol = !checks.symbols || /[!@#$%^&*()_+=\-[\]{}<>?]/.test(password);
+
+                return hasUpper && hasLower && hasNumber && hasSymbol;
+            }
+
+            // главная функция генерации
+            function generatePassword() {
+                let length = parseInt(lengthSlider.value, 10);
+                // проверяем, что хотя бы один набор выбран
+                let pool = getCharacterPool();
+
+                if (pool.length === 0) {
+                    passwordInput.value = '❌ Ошибка: выберите тип символов';
+                    strengthSpan.textContent = 'нет настроек';
+                    return '';
+                }
+
+                const checks = {
+                    uppercase: uppercaseChk.checked,
+                    lowercase: lowercaseChk.checked,
+                    numbers: numbersChk.checked,
+                    symbols: symbolsChk.checked
+                };
+
+                let maxAttempts = 25;
+                let password = '';
+                let isValid = false;
+
+                for (let attempt = 0; attempt < maxAttempts; attempt++) {
+                    let tempPass = '';
+                    // генерируем полностью из основного пула
+                    for (let i = 0; i < length; i++) {
+                        const randomIndex = Math.floor(Math.random() * pool.length);
+                        tempPass += pool[randomIndex];
+                    }
+                    // проверяем покрытие (каждый выбранный тип хоть раз)
+                    if (validateCoverage(tempPass, checks)) {
+                        password = tempPass;
+                        isValid = true;
+                        break;
+                    }
+                }
+
+                // если не удалось за нужное число попыток – просто берём последний вариант
+                if (!isValid) {
+                    password = '';
+                    for (let i = 0; i < length; i++) {
+                        const randomIndex = Math.floor(Math.random() * pool.length);
+                        password += pool[randomIndex];
+                    }
+                }
+
+                // дополнительная перестраховка: если пароль короче длины (такого быть не может), но для красоты
+                if (password.length > length) password = password.slice(0, length);
+                if (password.length < length && pool.length > 0) {
+                    while (password.length < length) password += pool[Math.floor(Math.random() * pool.length)];
+                }
+
+                passwordInput.value = password;
+                evaluateStrength(password, length, checks);
+                return password;
+            }
+
+            // оценка сложности (не для криптостойкости, а для визуального фидбека)
+            function evaluateStrength(password, length, checks) {
+                if (!password || password.includes('Ошибка')) {
+                    strengthSpan.textContent = '—';
+                    return;
+                }
+                let score = 0;
+                // кол-во задействованных типов
+                let typesUsed = 0;
+                if (/[A-Z]/.test(password)) typesUsed++;
+                if (/[a-z]/.test(password)) typesUsed++;
+                if (/[0-9]/.test(password)) typesUsed++;
+                if (/[^A-Za-z0-9]/.test(password)) typesUsed++;
+
+                score += typesUsed * 15;
+                // длина даёт бонус
+                if (length >= 12) score += 25;
+                else if (length >= 8) score += 15;
+                else if (length >= 6) score += 5;
+
+                if (typesUsed >= 3 && length >= 10) score += 15;
+                if (typesUsed === 4 && length >= 12) score += 20;
+
+                let strength = 'Очень слабый';
+                if (score >= 80) strength = '🔥 Очень надёжный';
+                else if (score >= 65) strength = '💪 Хороший';
+                else if (score >= 45) strength = '👍 Средний';
+                else if (score >= 25) strength = '⚠️ Слабый';
+                else strength = '❌ Ненадёжный';
+
+                if (typesUsed === 0) strength = '🚫 Нет символов';
+                strengthSpan.textContent = strength;
+            }
+
+            // копирование в буфер обмена
+            async function copyToClipboard() {
+                let textToCopy = passwordInput.value;
+                if (!textToCopy || textToCopy.includes('Ошибка') || textToCopy === 'Нажмите «Сгенерировать»') {
+                    // показываем небольшое предупреждение без alert
+                    const originalBtnText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '⚠️';
+                    setTimeout(() => { copyBtn.innerHTML = originalBtnText; }, 800);
+                    return;
+                }
+                try {
+                    await navigator.clipboard.writeText(textToCopy);
+                    // визуальная обратная связь
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '✅';
+                    setTimeout(() => { copyBtn.innerHTML = originalText; }, 1000);
+                } catch (err) {
+                    copyBtn.innerHTML = '❌';
+                    setTimeout(() => { copyBtn.innerHTML = '📋'; }, 800);
+                }
+            }
+
+            // слушатель ползунка
+            function initEvents() {
+                lengthSlider.addEventListener('input', () => {
+                    updateLengthLabel();
+                    // можно сразу обновить пароль, но для удобства не авто, многие хотят вручную
+                    // но сделаем "тихую" генерацию только если пароль уже был сгенерирован?
+                    // по желанию – оставляю без авто, но при изменении параметров можно перегенерить автоматически.
+                    // Я добавлю автообновление при изменении чекбоксов и слайдера, если пользователь уже сгенерировал хоть раз.
+                });
+
+                const autoUpdateFields = [lengthSlider, uppercaseChk, lowercaseChk, numbersChk, symbolsChk];
+                let hasGeneratedBefore = false;
+
+                function autoRegenerateIfNeeded() {
+                    if (hasGeneratedBefore && passwordInput.value && !passwordInput.value.includes('Ошибка')) {
+                        generatePassword();
+                    } else if (!hasGeneratedBefore && (uppercaseChk.checked || lowercaseChk.checked || numbersChk.checked || symbolsChk.checked)) {
+                        // при первом изменении – генерируем демо, чтоб не было пусто
+                        generatePassword();
+                        hasGeneratedBefore = true;
+                    }
+                }
+
+                lengthSlider.addEventListener('input', () => {
+                    updateLengthLabel();
+                    autoRegenerateIfNeeded();
+                });
+
+                uppercaseChk.addEventListener('change', autoRegenerateIfNeeded);
+                lowercaseChk.addEventListener('change', autoRegenerateIfNeeded);
+                numbersChk.addEventListener('change', autoRegenerateIfNeeded);
+                symbolsChk.addEventListener('change', autoRegenerateIfNeeded);
+
+                generateBtn.addEventListener('click', () => {
+                    generatePassword();
+                    hasGeneratedBefore = true;
+                });
+
+                copyBtn.addEventListener('click', copyToClipboard);
+            }
+
+            // инициализация: создаём дефолтный пароль при загрузке
+            function init() {
+                updateLengthLabel();
+                initEvents();
+                // первый запуск: генерируем пароль
+                generatePassword();
+            }
+
+            init();
+        })();
+    </script>
+</body>
+
+</html>
